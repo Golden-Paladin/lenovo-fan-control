@@ -1,0 +1,19 @@
+# MSBuild outputs
+[Bb]in/
+[Oo]bj/
+/app/LegionFanControl.exe
+/release/LegionFanControl-Setup.exe
+/release/LegionFanControl-Portable.zip
+
+# Local fan profiles, settings, and shortcuts
+/curve.json
+/settings.json
+/app/config.json
+*.lnk
+
+# Visual Studio and Windows metadata
+.vs/
+*.suo
+*.user
+Thumbs.db
+Desktop.ini

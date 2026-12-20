@@ -1,0 +1,75 @@
+<Window x:Class="LegionFanControlSetup.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Legion Fan Control Setup"
+        Width="560"
+        Height="445"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="{StaticResource BgPrimaryBrush}"
+        Icon="pack://application:,,,/fan.ico">
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+            <Border Width="48" Height="48" CornerRadius="10" Background="{StaticResource BgElevatedBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Margin="0,0,14,0">
+                <Image Source="pack://application:,,,/fan.ico" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="TxtHeaderTitle" Text="Install Legion Fan Control" FontSize="18" FontWeight="Bold"/>
+                <TextBlock x:Name="TxtHeaderSubtitle" Text="Version 1.0.0  •  Standalone Lenovo Legion Fan Curve Controller" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Install View -->
+        <Border x:Name="PanelInstall" Grid.Row="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+            <StackPanel>
+                <TextBlock Text="Installation Folder" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="TxtInstallDir" Height="34" Margin="0,0,8,0"/>
+                    <Button Grid.Column="1" Content="Browse..." Style="{StaticResource SecondaryButtonStyle}" Height="34" Padding="14,4" Click="BtnBrowse_Click"/>
+                </Grid>
+
+                <TextBlock Text="Options" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                <CheckBox x:Name="ChkStartMenu" Content="Create Start Menu shortcut" IsChecked="True" Margin="0,0,0,10"/>
+                <CheckBox x:Name="ChkDesktop" Content="Create Desktop shortcut" IsChecked="True" Margin="0,0,0,10"/>
+                <CheckBox x:Name="ChkStartup" Content="Start with Windows and auto-apply fan curve at logon" IsChecked="False" Margin="0,0,0,10"/>
+                <CheckBox x:Name="ChkLaunch" Content="Launch Legion Fan Control after installation" IsChecked="True"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Progress / Complete View -->
+        <Border x:Name="PanelProgress" Grid.Row="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18" Visibility="Collapsed">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="TxtProgressStatus" Text="Preparing..." FontSize="14" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                <ProgressBar x:Name="ProgressBar" Height="12" Minimum="0" Maximum="100" Value="0" Background="{StaticResource BgElevatedBrush}" Foreground="{StaticResource AccentBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Margin="0,0,0,14"/>
+                <TextBlock x:Name="TxtCompleteDetails" Text="" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Uninstall View -->
+        <Border x:Name="PanelUninstall" Grid.Row="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock Text="Remove Legion Fan Control from your computer?" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                <TextBlock x:Name="TxtUninstallDir" Text="Install location: C:\Program Files\Legion Fan Control" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                <TextBlock Text="This will stop the app if running, delete shortcuts and program files, and remove the startup scheduled task and Windows Apps entry." FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+                <CheckBox x:Name="ChkRemoveConfig" Content="Also delete saved fan curve profiles and settings (ProgramData)" IsChecked="False"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Footer Buttons -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="BtnCancel" Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" Width="96" Margin="0,0,10,0" Click="BtnCancel_Click"/>
+            <Button x:Name="BtnPrimary" Content="Install" Style="{StaticResource PrimaryButtonStyle}" MinWidth="120" Click="BtnPrimary_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

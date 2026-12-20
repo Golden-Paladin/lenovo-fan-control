@@ -1,0 +1,390 @@
+<Window x:Class="LegionFanControl.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:LegionFanControl.Controls"
+        Title="Legion Fan Control"
+        Width="960"
+        Height="700"
+        MinWidth="860"
+        MinHeight="610"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgPrimaryBrush}"
+        Icon="pack://application:,,,/fan.ico">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header & Live Telemetry Strip -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                <Border Width="38" Height="38" CornerRadius="9" Background="{StaticResource BgElevatedBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Margin="0,0,12,0">
+                    <Image Source="pack://application:,,,/fan.ico" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Legion Fan Control" FontSize="17" FontWeight="Bold"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                        <Ellipse x:Name="WmiStatusDot" Width="8" Height="8" Fill="#10B981" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock x:Name="TxtWmiStatus" Text="Connecting to WMI..." FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+            <UniformGrid Grid.Column="1" Columns="4" HorizontalAlignment="Stretch">
+                <!-- CPU Card -->
+                <Border Style="{StaticResource CardBorderStyle}" Padding="12,8" Margin="4,0">
+                    <StackPanel>
+                        <TextBlock Text="CPU" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource CpuBrush}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                            <TextBlock x:Name="TxtCpuTemp" Text="-- °C" FontSize="17" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtFan1Rpm" Text="-- rpm" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="8,4,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- GPU Card -->
+                <Border Style="{StaticResource CardBorderStyle}" Padding="12,8" Margin="4,0">
+                    <StackPanel>
+                        <TextBlock Text="GPU" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource GpuBrush}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                            <TextBlock x:Name="TxtGpuTemp" Text="-- °C" FontSize="17" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtFan2Rpm" Text="-- rpm" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="8,4,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Mode Card -->
+                <Border Style="{StaticResource CardBorderStyle}" Padding="12,8" Margin="4,0">
+                    <StackPanel>
+                        <TextBlock Text="SMART FAN MODE" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                            <Border x:Name="ModePillBorder" Background="{StaticResource BgElevatedBrush}" CornerRadius="5" Padding="8,2">
+                                <TextBlock x:Name="TxtMode" Text="--" FontSize="13" FontWeight="SemiBold"/>
+                            </Border>
+                            <Border x:Name="MaxFanBadge" Background="#991B1B" CornerRadius="5" Padding="6,2" Margin="6,0,0,0" Visibility="Collapsed">
+                                <TextBlock Text="MAX" FontSize="11" FontWeight="Bold" Foreground="#FEE2E2"/>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Curve Sync Card -->
+                <Border Style="{StaticResource CardBorderStyle}" Padding="12,8" Margin="4,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="CURVE STATUS" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock x:Name="TxtAppliedTime" Text="Not applied" FontSize="13" FontWeight="SemiBold" Margin="0,3,0,0"/>
+                        <TextBlock x:Name="TxtCurveSyncState" Text="Ready" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+        </Grid>
+
+        <!-- Navigation Tabs -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="6" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="NavCurve" Content="Fan Curve" Style="{StaticResource NavTabStyle}" IsChecked="True" Checked="NavTab_Checked" Margin="0,0,4,0"/>
+                    <RadioButton x:Name="NavMonitor" Content="Live Monitor" Style="{StaticResource NavTabStyle}" Checked="NavTab_Checked" Margin="0,0,4,0"/>
+                    <RadioButton x:Name="NavSettings" Content="Settings &amp; Startup" Style="{StaticResource NavTabStyle}" Checked="NavTab_Checked" Margin="0,0,4,0"/>
+                    <RadioButton x:Name="NavDiagnostics" Content="Diagnostics" Style="{StaticResource NavTabStyle}" Checked="NavTab_Checked"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,4,0">
+                    <TextBlock x:Name="TxtActionFeedback" Text="" FontSize="12" Foreground="#C4B5FD" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Button x:Name="BtnMinimizeToTray" Content="Send to Tray" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Click="BtnMinimizeToTray_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- WMI Alert Banner -->
+        <Border x:Name="WmiAlertBanner"
+                Grid.Row="2"
+                Background="#2A191B"
+                BorderBrush="#7F1D1D"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,9"
+                Margin="0,0,0,10"
+                Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="TxtWmiAlert" Text="WMI connection unavailable." Foreground="#FECACA" FontSize="12.5" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                    <Button Content="Retry WMI" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Margin="0,0,6,0" Click="BtnRetryWmi_Click"/>
+                    <Button Content="Diagnostics" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Click="BtnOpenDiagnostics_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Tab 1: Fan Curve Editor -->
+        <Grid x:Name="PanelCurve" Grid.Row="3">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Profile & Presets Toolbar -->
+            <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="10,8" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Profile:" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="CmbProfiles" Width="185" DisplayMemberPath="Name" SelectionChanged="CmbProfiles_SelectionChanged" Margin="0,0,8,0"/>
+                        <Button x:Name="BtnSaveProfile" Content="Save" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Margin="0,0,6,0" ToolTip="Overwrite selected custom profile (built-in presets use Save As...)" Click="BtnSaveProfile_Click"/>
+                        <Button x:Name="BtnSaveAsProfile" Content="Save As..." Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Margin="0,0,6,0" Click="BtnSaveAsProfile_Click"/>
+                        <Button x:Name="BtnDeleteProfile" Content="Delete" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Margin="0,0,6,0" Click="BtnDeleteProfile_Click"/>
+                        <Button x:Name="BtnReadBios" Content="Read BIOS" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" ToolTip="Read the currently active BIOS fan table" Click="BtnReadBios_Click"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Quick Presets:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="10,0,8,0"/>
+                        <Button Content="Silent" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Margin="0,0,5,0" Tag="Silent" Click="BtnPreset_Click"/>
+                        <Button Content="Default" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Margin="0,0,5,0" Tag="Default" Click="BtnPreset_Click"/>
+                        <Button Content="Aggressive" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Tag="Aggressive" Click="BtnPreset_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Interactive Curve Canvas -->
+            <controls:FanCurveEditor x:Name="CurveEditor" Grid.Row="1" MinHeight="260"/>
+
+            <!-- Bottom Actions Bar -->
+            <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Padding="12,10" Margin="0,10,0,6">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="BIOS Mode:" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <Button x:Name="BtnModeQuiet" Content="Quiet" Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" Margin="0,0,6,0" Tag="Quiet" Click="BtnMode_Click"/>
+                        <Button x:Name="BtnModeBalanced" Content="Balanced" Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" Margin="0,0,6,0" Tag="Balanced" Click="BtnMode_Click"/>
+                        <Button x:Name="BtnModePerformance" Content="Performance" Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" Margin="0,0,12,0" Tag="Performance" Click="BtnMode_Click"/>
+                        <ToggleButton x:Name="BtnFullSpeed" Content="Max Fans Override" Style="{StaticResource DangerToggleButtonStyle}" Padding="12,6" Click="BtnFullSpeed_Click"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Import..." Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" Margin="0,0,6,0" Click="BtnImport_Click"/>
+                        <Button Content="Export..." Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" Margin="0,0,10,0" Click="BtnExport_Click"/>
+                        <Button x:Name="BtnApplyCurve" Content="Apply Fan Curve" Style="{StaticResource PrimaryButtonStyle}" Padding="18,7" Click="BtnApplyCurve_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <TextBlock Grid.Row="3"
+                       Text="Apply switches Smart Fan to Custom mode (purple). Pressing Fn+Q or a BIOS mode reverts to stock BIOS curves and pauses Auto Re-apply. Point 10 is locked to max for safety."
+                       FontSize="11.5"
+                       Foreground="{StaticResource TextMutedBrush}"
+                       TextWrapping="Wrap"/>
+        </Grid>
+
+        <!-- Tab 2: Live Monitor -->
+        <Grid x:Name="PanelMonitor" Grid.Row="3" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="12,10" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="CPU TEMP (MIN / MAX)" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource CpuBrush}"/>
+                        <TextBlock x:Name="TxtMonCpuStats" Text="-- / -- °C" FontSize="15" FontWeight="Bold" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Padding="12,10" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="GPU TEMP (MIN / MAX)" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource GpuBrush}"/>
+                        <TextBlock x:Name="TxtMonGpuStats" Text="-- / -- °C" FontSize="15" FontWeight="Bold" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="12,10" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="FAN 1 PEAK" FontSize="10.5" FontWeight="SemiBold" Foreground="#A78BFA"/>
+                        <TextBlock x:Name="TxtMonFan1Stats" Text="-- RPM" FontSize="15" FontWeight="Bold" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="3" Style="{StaticResource CardBorderStyle}" Padding="12,10" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="FAN 2 PEAK" FontSize="10.5" FontWeight="SemiBold" Foreground="#F59E0B"/>
+                        <TextBlock x:Name="TxtMonFan2Stats" Text="-- RPM" FontSize="15" FontWeight="Bold" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Button Grid.Column="4" Content="Clear History" Style="{StaticResource SecondaryButtonStyle}" VerticalAlignment="Stretch" Padding="14,6" Click="BtnClearHistory_Click"/>
+            </Grid>
+
+            <controls:TelemetryChart x:Name="TelemetryChart" Grid.Row="1"/>
+        </Grid>
+
+        <!-- Tab 3: Settings & Startup -->
+        <ScrollViewer x:Name="PanelSettings" Grid.Row="3" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+            <StackPanel Margin="0,0,4,0">
+                <!-- Watchdog & Polling -->
+                <Border Style="{StaticResource CardBorderStyle}" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Monitoring &amp; Curve Watchdog" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,12"/>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <TextBlock Text="Sensor polling interval (sec):" Width="220" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <Button Content="-" Style="{StaticResource SecondaryButtonStyle}" Width="32" Padding="0,4" Click="BtnRefreshMinus_Click"/>
+                            <TextBox x:Name="TxtRefreshSec" Width="70" Margin="6,0" TextAlignment="Center" LostFocus="TxtRefreshSec_LostFocus" KeyDown="SettingsTextBox_KeyDown"/>
+                            <Button Content="+" Style="{StaticResource SecondaryButtonStyle}" Width="32" Padding="0,4" Click="BtnRefreshPlus_Click"/>
+                            <TextBlock Text="0.5 – 60.0 sec" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="12"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox x:Name="ChkReapply" Content="Auto re-apply active curve every" VerticalAlignment="Center" Width="220" Checked="SettingsCheck_Changed" Unchecked="SettingsCheck_Changed"/>
+                            <Button Content="-" Style="{StaticResource SecondaryButtonStyle}" Width="32" Padding="0,4" Click="BtnReapplyMinus_Click"/>
+                            <TextBox x:Name="TxtReapplySec" Width="70" Margin="6,0" TextAlignment="Center" LostFocus="TxtReapplySec_LostFocus" KeyDown="SettingsTextBox_KeyDown"/>
+                            <Button Content="+" Style="{StaticResource SecondaryButtonStyle}" Width="32" Padding="0,4" Click="BtnReapplyPlus_Click"/>
+                            <TextBlock Text="sec (keeps custom curve active if Vantage/BIOS resets it)" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="12"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tray & Window Behavior -->
+                <Border Style="{StaticResource CardBorderStyle}" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Desktop &amp; System Tray Behavior" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                        <CheckBox x:Name="ChkMinimizeToTray" Content="Minimize to system tray when minimizing the window" Margin="0,0,0,9" Checked="SettingsCheck_Changed" Unchecked="SettingsCheck_Changed"/>
+                        <CheckBox x:Name="ChkCloseToTray" Content="Close button (X) minimizes to tray instead of exiting" Margin="0,0,0,9" Checked="SettingsCheck_Changed" Unchecked="SettingsCheck_Changed"/>
+                        <CheckBox x:Name="ChkStartMinimized" Content="Start minimized in system tray when launched manually" Margin="0,0,0,9" Checked="SettingsCheck_Changed" Unchecked="SettingsCheck_Changed"/>
+                        <CheckBox x:Name="ChkAutoApplyOnLaunch" Content="Automatically apply saved curve whenever the app launches" Checked="SettingsCheck_Changed" Unchecked="SettingsCheck_Changed"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Windows Task Scheduler Startup -->
+                <Border Style="{StaticResource CardBorderStyle}" Padding="16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Margin="0,0,16,0">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <TextBlock Text="Windows Startup &amp; Logon Auto-Apply" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <Border x:Name="StartupBadge" Background="{StaticResource BgElevatedBrush}" CornerRadius="5" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtStartupStatus" Text="Checking..." FontSize="11.5" FontWeight="SemiBold"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Registers an elevated Windows Task Scheduler logon task (no UAC prompt, works on AC and battery). At Windows logon, Legion Fan Control starts silently in the system tray and applies your saved curve automatically."
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontSize="12.5"
+                                       TextWrapping="Wrap"/>
+                            <TextBlock x:Name="TxtConfigLocation" Text="" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,8,0,0"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <Button x:Name="BtnToggleStartup" Content="Enable Start with Windows" Style="{StaticResource PrimaryButtonStyle}" MinWidth="185" Margin="0,0,0,8" Click="BtnToggleStartup_Click"/>
+                            <Button Content="Open Config Folder" Style="{StaticResource SecondaryButtonStyle}" MinWidth="185" Click="BtnOpenAppFolder_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Tab 4: Diagnostics -->
+        <Grid x:Name="PanelDiagnostics" Grid.Row="3" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="12,10" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TxtDiagSummary" Text="Click Refresh Diagnostics to inspect Lenovo WMI sensors and BIOS fan tables." VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                        <Button x:Name="BtnRunDiagnostics" Content="Refresh Diagnostics" Style="{StaticResource PrimaryButtonStyle}" Padding="12,6" Margin="0,0,8,0" Click="BtnRunDiagnostics_Click"/>
+                        <Button Content="Copy Report" Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" Click="BtnCopyDiagnostics_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="WMI Probes &amp; Sensor Readings" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <ItemsControl x:Name="DiagEntriesList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BgPrimaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="10,6" Margin="0,0,0,4">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="16"/>
+                                                <ColumnDefinition Width="210"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Ellipse Width="8" Height="8" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="Fill" Value="#EF4444"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSuccess}" Value="True">
+                                                                <Setter Property="Fill" Value="#10B981"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Value}" FontFamily="Consolas" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="BIOS Fan Table Data (LENOVO_FAN_TABLE_DATA)" FontSize="13.5" FontWeight="SemiBold" Margin="0,14,0,8"/>
+                        <TextBox x:Name="TxtDiagTableRows"
+                                 IsReadOnly="True"
+                                 TextWrapping="Wrap"
+                                 FontFamily="Consolas"
+                                 FontSize="12"
+                                 Background="{StaticResource BgPrimaryBrush}"
+                                 MinHeight="90"
+                                 VerticalContentAlignment="Top"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
